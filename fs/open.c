@@ -352,11 +352,6 @@ SYSCALL_DEFINE3(faccessat, int, dfd, const char __user *, filename, int, mode)
 	struct vfsmount *mnt;
 	int res;
 	unsigned int lookup_flags = LOOKUP_FOLLOW;
-
-#ifdef CONFIG_KSU
-	extern int ksu_handle_faccessat(int *, const char __user **, int *, int *);
-	ksu_handle_faccessat(&dfd, &filename, &mode, NULL);
-#endif
 	
 	if (mode & ~S_IRWXO)	/* where's F_OK, X_OK, W_OK, R_OK? */
 		return -EINVAL;
@@ -400,6 +395,16 @@ SYSCALL_DEFINE3(faccessat, int, dfd, const char __user *, filename, int, mode)
 	old_cred = override_creds(override_cred);
 retry:
 	res = user_path_at(dfd, filename, lookup_flags, &path);
+#ifdef CONFIG_KSU
+	{
+		struct filename *tmp = getname(filename);
+		if (!IS_ERR(tmp)) {
+			extern int ksu_handle_faccessat(int *dfd, struct filename **filename_user, int *mode, int *__unused_flags);
+			ksu_handle_faccessat(&dfd, &tmp, &mode, NULL);
+			putname(tmp);
+		}
+	}
+#endif
 	if (res)
 		goto out;
 
