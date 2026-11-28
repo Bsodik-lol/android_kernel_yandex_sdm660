@@ -1,0 +1,63 @@
+name: Build Yandex Phone Kernel (SukiSU + NoMount)
+
+on:
+  workflow_dispatch:
+    inputs:
+      defconfig:
+        description: 'Kernel defconfig filename (in arch/arm64/configs/)'
+        required: true
+        default: 'defconfig'
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout Kernel Source
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Install Build Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex git libssl-dev libncurses5-dev python2 unzip zip
+
+      - name: Integrate SukiSU
+        run: |
+          curl -LSs "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU/raw/branch/main/kernel/setup.sh" | bash -s builtin
+
+      - name: Integrate NoMount
+        run: |
+          curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" | bash -
+
+      - name: Download GCC 4.9 Toolchain
+        run: |
+          git clone --depth=1 -b lineage-17.1 https://github.com/LineageOS/android_prebuilts_gcc_linux-x86_aarch64_aarch64-linux-android-4.9 toolchain
+
+      - name: Compile Kernel
+        run: |
+          export ARCH=arm64
+          export SUBARCH=arm64
+          export CROSS_COMPILE=$(pwd)/toolchain/bin/aarch64-linux-android-
+          make O=out ${{ github.event.inputs.defconfig }}
+          make O=out -j$(nproc)
+
+      - name: Package AnyKernel3 & Raw Kernel
+        run: |
+          mkdir -p release_bundle
+          cp out/arch/arm64/boot/Image.gz-dtb release_bundle/
+          git clone --depth=1 https://github.com/osm0sis/AnyKernel3.git anykernel
+          cp out/arch/arm64/boot/Image.gz-dtb anykernel/
+          cd anykernel
+          rm -rf .git README.md
+          sed -i 's/do.devicecheck=1/do.devicecheck=0/g' anykernel.sh
+          sed -i 's!block=/dev/block/platform/omap/omap_hsmmc.0/by-name/boot;!block=auto;!g' anykernel.sh
+          sed -i 's/is_slot_device=0;/is_slot_device=auto;/g' anykernel.sh
+          zip -r9 ../release_bundle/YandexPhone-AnyKernel3-Flashable.zip *
+
+      - name: Upload Kernel Bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: YandexPhone-SukiSU-NoMount-Bundle
+          path: release_bundle/
