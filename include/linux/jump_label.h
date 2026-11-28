@@ -389,6 +389,7 @@ extern bool ____wrong_branch_error(void);
 
 #define static_branch_enable(x)		static_key_enable(&(x)->key)
 #define static_branch_disable(x)	static_key_disable(&(x)->key)
+
 #ifndef static_branch_likely
 #define static_branch_likely(x)		likely(static_key_enabled(&(x)->key))
 #endif
