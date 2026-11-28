@@ -27,9 +27,10 @@ jobs:
         run: |
           curl -LSs "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU/raw/branch/main/kernel/setup.sh" | bash -s builtin
 
-      - name: Integrate NoMount
+      - name: Integrate SUSFS (4.4 Patch)
         run: |
-          curl -LSs "https://raw.githubusercontent.com/maxsteeel/nomount/refs/heads/dev/kernel/setup.sh" | bash -
+          patch -p1 --fuzz=3 < susfs_patch_to_4.4.patch || true
+          find . -name "*.rej" -exec echo "=== REJECTED HUNK IN {} ===" \; -exec cat {} \;
 
       - name: Download GCC 4.9 Toolchain
         run: |
