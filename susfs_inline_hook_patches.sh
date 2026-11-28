@@ -258,8 +258,6 @@ for i in "${patch_files[@]}"; do
             echo "[-] security/selinux/hooks.c patch failed for unknown reasons, please provide feedback in time."
         fi
 
-        if grep -rq --include="*.c" --include="*.h" "ksu_hide_setprocattr" "drivers/kernelsu/" >/dev/null 2>&1; then
-
         echo "======================================"
         ;;
     ## selinux/ss/services.c
