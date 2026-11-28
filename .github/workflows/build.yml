@@ -1,4 +1,4 @@
-name: Build Yandex Phone Kernel (SukiSU + NoMount)
+name: Build Yandex Phone Kernel (SukiSU + SUSFS)
 
 on:
   workflow_dispatch:
