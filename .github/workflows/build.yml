@@ -6,7 +6,7 @@ on:
       defconfig:
         description: 'Kernel defconfig filename (in arch/arm64/configs/)'
         required: true
-        default: 'defconfig'
+        default: 'lineageos_Amber_defconfig'
 
 jobs:
   build:
@@ -40,8 +40,8 @@ jobs:
           export ARCH=arm64
           export SUBARCH=arm64
           export CROSS_COMPILE=$(pwd)/toolchain/bin/aarch64-linux-android-
-          make O=out ${{ github.event.inputs.defconfig }}
-          make O=out -j$(nproc)
+          make O=out HOSTCFLAGS="-fcommon" ${{ github.event.inputs.defconfig }}
+          make O=out HOSTCFLAGS="-fcommon" -j$(nproc)
 
       - name: Package AnyKernel3 & Raw Kernel
         run: |
