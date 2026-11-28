@@ -28,10 +28,12 @@ jobs:
           curl -LSs "https://git.zako.shirkneko.top:20004/shirkneko/SukiSU/raw/branch/main/kernel/setup.sh" | bash -s builtin
           sed -i 's/static DEFINE_RWLOCK(dynamic_manager_lock);/static rwlock_t dynamic_manager_lock = __ARCH_RW_LOCK_UNLOCKED;/' drivers/kernelsu/extension/dynamic_manager.c
 
-      - name: Integrate SUSFS (4.4 Patch)
+      - name: Integrate SUSFS (4.4 Patch + Inline Hooks)
         run: |
           patch -p1 --fuzz=3 < susfs_patch_to_4.4.patch || true
           find . -name "*.rej" -exec echo "=== REJECTED HUNK IN {} ===" \; -exec cat {} \;
+          chmod +x susfs_inline_hook_patches.sh
+          bash susfs_inline_hook_patches.sh
 
       - name: Download GCC 4.9 Toolchain
         run: |
