@@ -389,6 +389,13 @@ extern bool ____wrong_branch_error(void);
 
 #define static_branch_enable(x)		static_key_enable(&(x)->key)
 #define static_branch_disable(x)	static_key_disable(&(x)->key)
+#ifndef static_branch_likely
+#define static_branch_likely(x)		likely(static_key_enabled(&(x)->key))
+#endif
+
+#ifndef static_branch_unlikely
+#define static_branch_unlikely(x)	unlikely(static_key_enabled(&(x)->key))
+#endif
 
 #endif	/* _LINUX_JUMP_LABEL_H */
 
