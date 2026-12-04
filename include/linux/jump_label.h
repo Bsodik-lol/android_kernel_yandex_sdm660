@@ -261,8 +261,9 @@ struct static_key_false {
 	struct static_key key;
 };
 
-#define STATIC_KEY_TRUE_INIT  (struct static_key_true) { .key = STATIC_KEY_INIT_TRUE,  }
-#define STATIC_KEY_FALSE_INIT (struct static_key_false){ .key = STATIC_KEY_INIT_FALSE, }
+
+#define STATIC_KEY_TRUE_INIT { .key = STATIC_KEY_INIT_TRUE,  }
+#define STATIC_KEY_FALSE_INIT { .key = STATIC_KEY_INIT_FALSE, }
 
 #define DEFINE_STATIC_KEY_TRUE(name)	\
 	struct static_key_true name = STATIC_KEY_TRUE_INIT
@@ -389,6 +390,14 @@ extern bool ____wrong_branch_error(void);
 
 #define static_branch_enable(x)		static_key_enable(&(x)->key)
 #define static_branch_disable(x)	static_key_disable(&(x)->key)
+
+#ifndef static_branch_likely
+#define static_branch_likely(x)		likely(static_key_enabled(&(x)->key))
+#endif
+
+#ifndef static_branch_unlikely
+#define static_branch_unlikely(x)	unlikely(static_key_enabled(&(x)->key))
+#endif
 
 #endif	/* _LINUX_JUMP_LABEL_H */
 
